@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#08121A">
+  <meta name=" description" content="Flame & Fork is a modern recipe finder with global cuisines, live serving scaling, cooking
+  timers, dietary filters, and offline-ready curated recipes.">
+  <title>Flame &amp; Fork — Recipe Finder</title>
+
+  <script>
+    (function () {
+      try {
+        const stored = localStorage.getItem('flame-fork-theme');
+        const choice = stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'dark';
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        if (choice === 'light' || choice === 'dark') {
+          if (meta) meta.setAttribute('content', choice);
+          document.documentElement.dataset.theme = choice;
+          document.documentElement.style.colorScheme = choice;
+        }
+      } catch (_err) {
+        document.documentElement.dataset.theme = 'dark';
+        document.documentElement.style.colorScheme = 'dark';
+      }
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32'
+  height='32' rx='8' fill='%23E06D3B'/%3E%3Cpath d='M16.6 6.2c.6 3.5-1.3 5.7-2.6 7.4-.9 1.1-1.5 2.1-1.5 3.6a3.5 3.5 0 0
+  0 7 0c0-1.1-.4-2.1-1-3.1 2.5 1.4 4.3 4.2 4.3 7.3a6.8 6.8 0 0 1-13.6 0c0-4.2 2.9-7.1 5.1-9.7 1.2-1.4 2.1-2.8 2.3-5.5Z'
+  fill='%2308121A'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+  <a href="#main-content" class="skip-link">Skip to recipes</a>
+
+  <header class="site-header">
+    <div class="header-inner container">
+      <a href="#top" class="brand" aria-label="Flame and Fork home" id="brand-home">
+        <svg class="brand-mark" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="currentColor" opacity="0.14"></rect>
+          <path
+            d="M16.6 6.2c.6 3.5-1.3 5.7-2.6 7.4-.9 1.1-1.5 2.1-1.5 3.6a3.5 3.5 0 0 0 7 0c0-1.1-.4-2.1-1-3.1 2.5 1.4 4.3 4.2 4.3 7.3a6.8 6.8 0 0 1-13.6 0c0-4.2 2.9-7.1 5.1-9.7 1.2-1.4 2.1-2.8 2.3-5.5Z"
+            fill="currentColor"></path>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">Flame &amp; Fork</span>
+          <span class="brand-sub">Recipe Finder</span>
+        </span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary">
+        <button type="button" class="nav-btn is-active" data-view="home" aria-pressed="true">Home</button>
+        <button type="button" class="nav-btn" data-view="recipes" aria-pressed="false">Recipes</button>
+        <button type="button" class="nav-btn" data-view="countries" aria-pressed="false">Countries</button>
+        <button type="button" class="nav-btn" data-view="saved" aria-pressed="false">
+          Favorites
+          <span class="nav-badge" id="saved-count" aria-hidden="true">0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn shopping-icon-btn" id="open-shopping-btn" aria-haspopup="dialog"
+          aria-label="Open shopping list" title="Shopping list">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="21" r="1"></circle>
+            <circle cx="19" cy="21" r="1"></circle>
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
+          </svg>
+          <span class="icon-badge" id="shopping-count" aria-hidden="true">0</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="theme-quick-toggle" aria-label="Toggle light or dark theme"
+          title="Toggle theme">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path
+              d="M12 2v2M12 20v2m-7.07-14.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-14.07 7.07 1.41-1.41M17.66 6.34l1.41-1.41">
+            </path>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+
+        <button type="button" class="btn btn-soft header-surprise" id="surprise-btn" title="Pick a random recipe">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 3h5v5"></path>
+            <path d="M4 20 21 3"></path>
+            <path d="M21 16v5h-5"></path>
+            <path d="m15 15 6 6"></path>
+            <path d="M4 4l5 5"></path>
+          </svg>
+          <span>Surprise me</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="prefs-trigger" popovertarget="prefs-popover"
+          aria-label="Display preferences">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z">
+            </path>
+          </svg>
+        </button>
+
+        <div id="prefs-popover" class="prefs-popover" popover>
+          <p class="prefs-heading">Appearance</p>
+          <fieldset class="theme-fieldset">
+            <legend class="visually-hidden">Color theme</legend>
+            <div class="theme-options">
+              <label class="theme-option">
+                <input type="radio" name="theme" value="system">
+                <span>System</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="light">
+                <span>Light</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="dark">
+                <span>Dark</span>
+              </label>
+            </div>
+          </fieldset>
+          <div class="prefs-divider"></div>
+          <p class="prefs-heading">Quick actions</p>
+          <button type="button" class="prefs-action-btn" id="prefs-search-online-btn">Search live API catalog</button>
+          <button type="button" class="prefs-action-btn prefs-danger" id="prefs-reset-data-btn">Reset saved
+            data</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" id="top">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="hero-badge">
+            <span class="hero-badge-dot" aria-hidden="true"></span>
+            Chef-Crafted Recipes · Offline-Ready
+          </p>
+          <h1>Discover Bold Recipes.<br><em>Cook With Confidence.</em></h1>
+          <p class="hero-subtitle">Explore global cuisines, vibrant weeknight dinners, and top-rated favorites with
+            live serving scaling and step-by-step timers.</p>
+        </div>
+
+        <search class="hero-search-wrap" aria-label="Search recipes">
+          <form class="search-form" id="search-form" action="#recipes-section" method="GET">
+            <label for="recipe-search" class="visually-hidden">Search recipes, ingredients, or cuisines</label>
+            <div class="search-field">
+              <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input type="search" id="recipe-search" name="q" class="search-input"
+                placeholder="Search pasta, salmon, tikka, garlic, vegetarian..." autocomplete="off" spellcheck="false">
+              <button type="button" class="clear-input-btn" id="clear-search-btn" hidden
+                aria-label="Clear search query">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="search-buttons">
+              <button type="submit" class="btn btn-primary">Search</button>
+            </div>
+          </form>
+          <div class="hero-quick-row">
+            <span class="quick-label">Popular:</span>
+            <button type="button" class="text-chip" data-quick-cuisine="Indian">Indian</button>
+            <button type="button" class="text-chip" data-quick-cuisine="Italian">Italian</button>
+            <button type="button" class="text-chip" data-quick-cuisine="Japanese">Japanese</button>
+            <button type="button" class="text-chip" data-quick-cuisine="Mexican">Mexican</button>
+            <button type="button" class="text-chip" data-quick-diet="Vegetarian">Vegetarian</button>
+            <button type="button" class="text-chip" data-quick-category="quick">Under 25m</button>
+            <button type="button" class="text-chip" data-quick-query="garlic">garlic</button>
+            <button type="button" class="text-chip text-chip-accent" id="hero-online-btn">Browse online catalog
+              ↗</button>
+          </div>
+        </search>
+
+        <div class="hero-stats" aria-label="Collection highlights">
+          <div class="hero-stat-item">
+            <strong class="hero-stat-num" id="stat-recipe-count">100+</strong>
+            <span class="hero-stat-label">Tested Recipes</span>
+          </div>
+          <div class="hero-stat-item">
+            <strong class="hero-stat-num" id="stat-cuisine-count">8+</strong>
+            <span class="hero-stat-label">Global Cuisines</span>
+          </div>
+          <div class="hero-stat-item">
+            <strong class="hero-stat-num" id="stat-avg-rating">4.9 ★</strong>
+            <span class="hero-stat-label">Average Rating</span>
+          </div>
+          <div class="hero-stat-item">
+            <strong class="hero-stat-num">100%</strong>
+            <span class="hero-stat-label">Free Access</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-wave" aria-hidden="true">
+        <svg viewBox="0 0 1200 72" preserveAspectRatio="none">
+          <path class="wave-back" d="M0,26 C220,76 420,-10 660,36 C880,78 1040,12 1200,34 L1200,72 L0,72 Z"></path>
+          <path class="wave-front" d="M0,44 C260,10 490,74 780,32 C980,4 1110,48 1200,40 L1200,72 L0,72 Z"></path>
+        </svg>
+      </div>
+    </section>
+
+    <section class="spotlight-section reveal-on-scroll" id="spotlight-section" aria-labelledby="spotlight-heading">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <p class="eyebrow">Chef’s Spotlight</p>
+            <h2 id="spotlight-heading" class="section-heading">Top-Rated Favorites</h2>
+            <p class="section-subheading">Highest-rated crowd pleasers ready to anchor tonight’s table.</p>
+          </div>
+          <div class="section-header-actions">
+            <button type="button" class="btn btn-soft btn-sm" id="spotlight-random-btn">Random pick</button>
+            <a href="#recipes-section" class="btn btn-outline btn-sm">Explore all →</a>
+          </div>
+        </div>
+        <div class="recipe-grid" id="spotlight-grid"></div>
+      </div>
+    </section>
+
+    <section class="cuisine-showcase" id="cuisine-showcase" aria-labelledby="cuisine-heading" hidden>
+      <div class="container">
+        <div class="section-header-row section-header-center">
+          <div>
+            <p class="eyebrow">Global Kitchen</p>
+            <h1 id="cuisine-heading" class="section-heading">Explore by Country</h1>
+            <p class="section-subheading" id="cuisine-subheading">Choose any country or culinary tradition below to
+              browse its dishes.</p>
+          </div>
+        </div>
+        <div class="cuisine-grid" id="cuisine-grid"></div>
+      </div>
+    </section>
+
+    <section class="controls-band" id="recipes-section" aria-label="Filter and sort recipes">
+      <div class="container">
+        <div class="category-row" role="group" aria-label="Meal categories" id="category-tabs">
+          <button type="button" class="category-pill is-active" data-category="all" aria-pressed="true">All
+            recipes</button>
+          <button type="button" class="category-pill" data-category="Breakfast" aria-pressed="false">Breakfast</button>
+          <button type="button" class="category-pill" data-category="Lunch" aria-pressed="false">Lunch</button>
+          <button type="button" class="category-pill" data-category="Dinner" aria-pressed="false">Dinner</button>
+          <button type="button" class="category-pill" data-category="Dessert" aria-pressed="false">Dessert</button>
+          <button type="button" class="category-pill" data-category="quick" aria-pressed="false">Quick ≤ 25m</button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="diet-group" role="group" aria-label="Dietary preferences">
+            <label class="diet-pill">
+              <input type="checkbox" name="diet" value="Vegetarian">
+              <span>Vegetarian</span>
+            </label>
+            <label class="diet-pill">
+              <input type="checkbox" name="diet" value="Vegan">
+              <span>Vegan</span>
+            </label>
+            <label class="diet-pill">
+              <input type="checkbox" name="diet" value="Gluten-Free">
+              <span>Gluten-Free</span>
+            </label>
+            <label class="diet-pill">
+              <input type="checkbox" name="diet" value="High-Protein">
+              <span>High-Protein</span>
+            </label>
+          </div>
+
+          <div class="select-group">
+            <label class="filter-select">
+              <span class="visually-hidden">Cuisine</span>
+              <select id="filter-cuisine" name="cuisine">
+                <option value="all">All cuisines</option>
+                <option value="Brazilian">Brazilian</option>
+                <option value="British">British</option>
+                <option value="Café Classic">Café Classic</option>
+                <option value="Canadian">Canadian</option>
+                <option value="Chinese">Chinese</option>
+                <option value="Filipino">Filipino</option>
+                <option value="French">French</option>
+                <option value="Greek">Greek</option>
+                <option value="Indian">Indian</option>
+                <option value="Italian">Italian</option>
+                <option value="Jamaican">Jamaican</option>
+                <option value="Japanese">Japanese</option>
+                <option value="Mediterranean">Mediterranean</option>
+                <option value="Mexican">Mexican</option>
+                <option value="Moroccan">Moroccan</option>
+                <option value="Portuguese">Portuguese</option>
+                <option value="Spanish">Spanish</option>
+                <option value="Thai">Thai</option>
+                <option value="Turkish">Turkish</option>
+                <option value="Ukrainian">Ukrainian</option>
+                <option value="Vietnamese">Vietnamese</option>
+              </select>
+            </label>
+
+            <label class="filter-select">
+              <span class="visually-hidden">Maximum total time</span>
+              <select id="filter-time" name="maxTime">
+                <option value="0">Any time</option>
+                <option value="20">Under 20 min</option>
+                <option value="30">Under 30 min</option>
+                <option value="45">Under 45 min</option>
+              </select>
+            </label>
+
+            <label class="filter-select">
+              <span class="visually-hidden">Difficulty level</span>
+              <select id="filter-difficulty" name="difficulty">
+                <option value="all">All levels</option>
+                <option value="Easy">Easy</option>
+                <option value="Medium">Medium</option>
+              </select>
+            </label>
+
+            <label class="filter-select">
+              <span class="visually-hidden">Sort recipes</span>
+              <select id="sort-recipes" name="sort">
+                <option value="featured">Sort: Featured</option>
+                <option value="fastest">Sort: Fastest First</option>
+                <option value="rating">Sort: Highest Rated</option>
+                <option value="calories">Sort: Lowest Calories</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="results-meta">
+          <p id="results-status" class="results-status" role="status" aria-live="polite">Loading recipes...</p>
+          <div class="results-actions">
+            <button type="button" class="btn-link" id="reset-filters-btn" hidden>Reset all filters</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-section" id="grid-section" aria-label="Recipe collection">
+      <div class="container">
+        <div class="recipe-grid" id="recipe-grid"></div>
+
+        <div class="pagination-bar" id="pagination-bar" hidden>
+          <button type="button" class="btn btn-primary" id="load-more-btn">Show more recipes</button>
+          <button type="button" class="btn btn-outline" id="show-all-btn">Show all</button>
+        </div>
+
+        <div class="empty-state" id="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z">
+              </path>
+              <line x1="6" x2="18" y1="17" y2="17"></line>
+            </svg>
+          </div>
+          <h2 id="empty-title">No recipes matched those filters</h2>
+          <p id="empty-desc">Try loosening a dietary filter, clearing your search, or searching our online catalog
+            for
+            more dishes.</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-primary" id="empty-reset-btn">Reset filters</button>
+            <button type="button" class="btn btn-outline" id="empty-online-btn">Search online catalog</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="online-section" id="online-section" aria-labelledby="online-heading" hidden>
+      <div class="container">
+        <div class="online-header">
+          <div>
+            <p class="eyebrow">Live Discovery · TheMealDB</p>
+            <h2 id="online-heading">Online recipe results</h2>
+            <p id="online-status" class="online-status" role="status" aria-live="polite"></p>
+          </div>
+          <button type="button" class="btn btn-outline" id="close-online-btn">Hide online results</button>
+        </div>
+        <div class="recipe-grid" id="online-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand-col">
+        <p class="footer-brand">Flame &amp; Fork</p>
+        <p class="footer-copy">Your daily culinary companion for vibrant global flavors, live
+          serving scaling, and calm step-by-step home cooking.</p>
+      </div>
+
+      <div class="footer-col">
+        <h3>Quick Links</h3>
+        <ul class="footer-list" role="list">
+          <li><button type="button" class="btn-link" id="footer-discover-btn">Explore All Recipes</button></li>
+          <li><button type="button" class="btn-link" id="footer-saved-btn">Saved Favorites</button></li>
+          <li><button type="button" class="btn-link" id="footer-online-btn">Search Online Recipes</button></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Cuisines</h3>
+        <ul class="footer-list" role="list">
+          <li><button type="button" class="btn-link" data-quick-cuisine="Indian">Indian Spice</button></li>
+          <li><button type="button" class="btn-link" data-quick-cuisine="Italian">Italian Bistro</button></li>
+          <li><button type="button" class="btn-link" data-quick-cuisine="Japanese">Japanese Kitchen</button></li>
+          <li><button type="button" class="btn-link" data-quick-cuisine="Mediterranean">Mediterranean
+              Table</button></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Weekly Digest</h3>
+        <p class="footer-copy">Get seasonal dish ideas and kitchen tips (local demo only — no data leaves your
+          browser).</p>
+        <form class="newsletter-form" id="newsletter-form">
+          <label for="newsletter-email" class="visually-hidden">Email address</label>
+          <input type="email" id="newsletter-email" name="email" placeholder="you@example.com" required>
+          <button type="submit" class="btn btn-primary btn-sm">Join</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>Flame &amp; Fork · Crafted with semantic HTML, modern CSS &amp; vanilla JavaScript.</p>
+      <a href="#top" class="btn-link">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <!-- Floating Back to Top -->
+  <button type="button" class="back-to-top-btn" id="back-to-top-btn" aria-label="Back to top" hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m18 15-6-6-6 6"></path>
+    </svg>
+  </button>
+
+  <!-- Recipe Detail Modal -->
+  <dialog id="recipe-dialog" class="recipe-dialog" closedby="any" aria-labelledby="dialog-recipe-title">
+    <div class="dialog-shell" id="recipe-dialog-content"></div>
+  </dialog>
+
+  <!-- Shopping List Modal -->
+  <dialog id="shopping-dialog" class="shopping-dialog" closedby="any" aria-labelledby="shopping-dialog-title">
+    <div class="shopping-shell">
+      <div class="shopping-header">
+        <div>
+          <p class="eyebrow">Kitchen Prep</p>
+          <h1 id="shopping-dialog-title">Shopping List</h1>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="icon-btn" aria-label="Close shopping list" autofocus>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <form id="shopping-add-form" class="shopping-add-form">
+        <label for="shopping-add-input" class="visually-hidden">Add item to shopping list</label>
+        <input type="text" id="shopping-add-input" name="item"
+          placeholder="Add an item (e.g. fresh basil, Greek yogurt)...">
+        <button type="submit" class="btn btn-primary">Add</button>
+      </form>
+
+      <div class="shopping-body">
+        <ul id="shopping-list-items" class="shopping-items" role="list"></ul>
+        <p id="shopping-empty" class="shopping-empty">Your shopping list is empty. Add missing ingredients from any
+          recipe or type an item above.</p>
+      </div>
+
+      <div class="shopping-footer">
+        <button type="button" class="btn btn-outline" id="copy-shopping-btn">Copy list</button>
+        <button type="button" class="btn btn-soft" id="clear-checked-shopping-btn">Clear checked</button>
+        <button type="button" class="btn-link" id="clear-all-shopping-btn">Clear all</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Floating Kitchen Timer Widget -->
+  <aside class="timer-widget" id="timer-widget" aria-label="Cooking timer" hidden>
+    <div class="timer-top">
+      <div>
+        <span class="timer-label" id="timer-label">Simmer Timer</span>
+        <strong class="timer-display" id="timer-display">00:00</strong>
+      </div>
+      <button type="button" class="icon-btn icon-btn-sm" id="timer-close-btn" aria-label="Dismiss timer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="timer-progress-track" aria-hidden="true">
+      <div class="timer-progress-bar" id="timer-progress-bar"></div>
+    </div>
+    <div class="timer-controls">
+      <button type="button" class="btn btn-sm btn-primary" id="timer-toggle-btn">Pause</button>
+      <button type="button" class="btn btn-sm btn-soft" id="timer-reset-btn">Reset</button>
+    </div>
+  </aside>
+
+  <!-- Toast Live Region -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/recipes-data.js" defer></script>
+  <script src="js/recipes-extra.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+
+</html>

@@ -1,0 +1,20 @@
+# Operating System files
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# Editor & IDE folders
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & temporary files
+*.log
+tmp/
+temp/
+
+# Node / tooling (if used locally)
+node_modules/
+npm-debug.log*
